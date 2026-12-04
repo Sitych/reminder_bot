@@ -4,14 +4,14 @@
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done (code и автотесты готовы; «живой» ответ бота в Telegram требует реального BOT_TOKEN и проверяется вручную по AC2/AC3)
 
 **Spec written:** specs/to-do/0001-scaffold-owner-only-bot.md
 
-- [ ] `docker compose up` поднимает бота и Redis одной командой; конфигурация (токен бота, ID владельца, часовой пояс) — через `.env`
+- [x] `docker compose up` поднимает бота и Redis одной командой; конфигурация (токен бота, ID владельца, часовой пояс) — через `.env`
 - [ ] Владелец пишет боту и получает ответ; сообщение с чужого Telegram-ID молча игнорируется без ошибок в логах
-- [ ] При старте создаётся SQLite-файл в volume `./data` со схемой `payments` (все поля раздела 4 PRD, включая `last_reminded_for_date`), режим WAL + `busy_timeout` 5 c
-- [ ] Рестарт контейнера бота не теряет данные
+- [x] При старте создаётся SQLite-файл в volume `./data` со схемой `payments` (все поля раздела 4 PRD, включая `last_reminded_for_date`), режим WAL + `busy_timeout` 5 c
+- [x] Рестарт контейнера бота не теряет данные
 
 ## Grilling log
 
