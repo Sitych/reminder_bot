@@ -19,7 +19,9 @@ def make_env(**overrides):
 
 def test_valid_env_loads_with_defaults():
     settings = Settings(**make_env())
-    assert settings.bot_token == "123:abc"
+    # SecretStr: значение доступно только через get_secret_value()
+    assert settings.bot_token.get_secret_value() == "123:abc"
+    assert "123:abc" not in str(settings.bot_token)
     assert settings.owner_telegram_id == 42
     assert settings.tz == "Europe/Moscow"
     assert settings.database_url == "sqlite+aiosqlite:////data/reminder.db"
