@@ -1,0 +1,27 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      # .env не обязателен в репозитории: без него бот сам упадет с понятной ошибкой (AC4)
+      - path: .env
+        required: false
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+      DATABASE_URL: ${DATABASE_URL:-sqlite+aiosqlite:////data/reminder.db}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    volumes:
+      # единственное место жизни базы (S2)
+      - ./data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,16 @@
+# секреты и локальная конфигурация
+.env
+
+# volume с базой SQLite (никогда не в репозитории)
+/data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+.coverage
+
+# Poetry
+# poetry.lock коммитится намеренно
