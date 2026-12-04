@@ -42,7 +42,7 @@ async def run(settings: Settings) -> None:
     await init_db(engine)
     logger.info("Схема SQLite применена: %s", settings.database_url)
 
-    bot = Bot(token=settings.bot_token)
+    bot = Bot(token=settings.bot_token.get_secret_value())
     dp = build_dispatcher(settings)
 
     logger.info("Бот запущен, владелец: id=%s", settings.owner_telegram_id)

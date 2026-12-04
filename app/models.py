@@ -5,14 +5,46 @@ S1 (safeguard): не переименовывать и не добавлять �
 """
 
 import datetime
+import enum
 from typing import Optional
 
 from sqlalchemy import CheckConstraint, Index
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
+class PaymentCategory(enum.StrEnum):
+    """Категория платежа: русские ярлыки ровно из PRD (решение Q2)."""
+
+    MORTGAGE = "ипотека"
+    CREDIT = "кредит"
+    SHARED_EXPENSES = "общие расходы"
+    OTHER = "другое"
+
+
+class PaymentType(enum.StrEnum):
+    """Тип платежа: конечный (остаток/счетчик/дата конца) или бесконечный."""
+
+    FINITE = "finite"
+    INFINITE = "infinite"
+
+
+class PaymentPeriodicity(enum.StrEnum):
+    """Периодичность платежа."""
+
+    MONTH = "month"
+    YEAR = "year"
+    WEEK = "week"
+    NDAYS = "ndays"
+
+
 class Base(DeclarativeBase):
     pass
+
+
+def _in_clause(values: type[enum.StrEnum]) -> str:
+    """Текст CHECK-ограничения «IN (...)» по значениям enum (единый источник)."""
+    literals = ", ".join(f"'{value.value}'" for value in values)
+    return f"IN ({literals})"
 
 
 class Payment(Base):
@@ -21,15 +53,15 @@ class Payment(Base):
     __tablename__ = "payments"
     __table_args__ = (
         CheckConstraint(
-            "category IN ('ипотека', 'кредит', 'общие расходы', 'другое')",
+            f"category {_in_clause(PaymentCategory)}",
             name="ck_payments_category",
         ),
         CheckConstraint(
-            "type IN ('finite', 'infinite')",
+            f"type {_in_clause(PaymentType)}",
             name="ck_payments_type",
         ),
         CheckConstraint(
-            "periodicity IN ('month', 'year', 'week', 'ndays')",
+            f"periodicity {_in_clause(PaymentPeriodicity)}",
             name="ck_payments_periodicity",
         ),
         CheckConstraint(
@@ -39,13 +71,14 @@ class Payment(Base):
         # ndays — только у periodicity='ndays', и тогда 1..365
         # (NULL-безопасно: в SQLite CHECK с результатом NULL не отклоняет строку)
         CheckConstraint(
-            "(periodicity = 'ndays' AND ndays IS NOT NULL AND ndays BETWEEN 1 AND 365) "
-            "OR (periodicity <> 'ndays' AND ndays IS NULL)",
+            f"(periodicity = '{PaymentPeriodicity.NDAYS}' AND ndays IS NOT NULL "
+            "AND ndays BETWEEN 1 AND 365) "
+            f"OR (periodicity <> '{PaymentPeriodicity.NDAYS}' AND ndays IS NULL)",
             name="ck_payments_ndays",
         ),
         # remaining_balance / remaining_count / end_date — только у finite
         CheckConstraint(
-            "type = 'finite' OR "
+            f"type = '{PaymentType.FINITE}' OR "
             "(remaining_balance IS NULL AND remaining_count IS NULL AND end_date IS NULL)",
             name="ck_payments_finite_fields",
         ),
